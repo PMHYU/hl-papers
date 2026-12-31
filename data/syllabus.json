@@ -1,0 +1,364 @@
+[
+ {
+  "id": "1",
+  "name": "Number and algebra",
+  "subs": [
+   {
+    "code": "SL1.1",
+    "name": "Standard form"
+   },
+   {
+    "code": "SL1.2",
+    "name": "Arithmetic sequences and series"
+   },
+   {
+    "code": "SL1.3",
+    "name": "Geometric sequences and series"
+   },
+   {
+    "code": "SL1.4",
+    "name": "Compound interest and depreciation"
+   },
+   {
+    "code": "SL1.5",
+    "name": "Exponents and introduction to logarithms"
+   },
+   {
+    "code": "SL1.6",
+    "name": "Simple deductive proof"
+   },
+   {
+    "code": "SL1.7",
+    "name": "Laws of exponents and logarithms"
+   },
+   {
+    "code": "SL1.8",
+    "name": "Infinite geometric series"
+   },
+   {
+    "code": "SL1.9",
+    "name": "Binomial theorem"
+   },
+   {
+    "code": "AHL1.10",
+    "name": "Counting and extended binomial theorem"
+   },
+   {
+    "code": "AHL1.11",
+    "name": "Partial fractions"
+   },
+   {
+    "code": "AHL1.12",
+    "name": "Complex numbers in Cartesian form"
+   },
+   {
+    "code": "AHL1.13",
+    "name": "Polar and Euler form"
+   },
+   {
+    "code": "AHL1.14",
+    "name": "Conjugate roots and De Moivre’s theorem"
+   },
+   {
+    "code": "AHL1.15",
+    "name": "Proof by induction and contradiction"
+   },
+   {
+    "code": "AHL1.16",
+    "name": "Systems of linear equations"
+   }
+  ]
+ },
+ {
+  "id": "2",
+  "name": "Functions",
+  "subs": [
+   {
+    "code": "SL2.1",
+    "name": "Equations of straight lines"
+   },
+   {
+    "code": "SL2.2",
+    "name": "Functions, domain, range and inverse"
+   },
+   {
+    "code": "SL2.3",
+    "name": "Graphs of functions"
+   },
+   {
+    "code": "SL2.4",
+    "name": "Key features of graphs"
+   },
+   {
+    "code": "SL2.5",
+    "name": "Composite and inverse functions"
+   },
+   {
+    "code": "SL2.6",
+    "name": "Quadratic functions"
+   },
+   {
+    "code": "SL2.7",
+    "name": "Quadratic equations and the discriminant"
+   },
+   {
+    "code": "SL2.8",
+    "name": "Reciprocal and simple rational functions"
+   },
+   {
+    "code": "SL2.9",
+    "name": "Exponential and logarithmic functions"
+   },
+   {
+    "code": "SL2.10",
+    "name": "Solving equations"
+   },
+   {
+    "code": "SL2.11",
+    "name": "Transformations of graphs"
+   },
+   {
+    "code": "AHL2.12",
+    "name": "Polynomials, factors and roots"
+   },
+   {
+    "code": "AHL2.13",
+    "name": "Rational functions"
+   },
+   {
+    "code": "AHL2.14",
+    "name": "Odd, even and self-inverse functions"
+   },
+   {
+    "code": "AHL2.15",
+    "name": "Inequalities"
+   },
+   {
+    "code": "AHL2.16",
+    "name": "Modulus and related graphs"
+   }
+  ]
+ },
+ {
+  "id": "3",
+  "name": "Geometry and trigonometry",
+  "subs": [
+   {
+    "code": "SL3.1",
+    "name": "Distance, volume and angles in 3D"
+   },
+   {
+    "code": "SL3.2",
+    "name": "Sine rule, cosine rule and area"
+   },
+   {
+    "code": "SL3.3",
+    "name": "Applications of trigonometry"
+   },
+   {
+    "code": "SL3.4",
+    "name": "Arcs and sectors"
+   },
+   {
+    "code": "SL3.5",
+    "name": "Unit circle and exact values"
+   },
+   {
+    "code": "SL3.6",
+    "name": "Pythagorean and double angle identities"
+   },
+   {
+    "code": "SL3.7",
+    "name": "Trigonometric graphs"
+   },
+   {
+    "code": "SL3.8",
+    "name": "Trigonometric equations"
+   },
+   {
+    "code": "AHL3.9",
+    "name": "Reciprocal and inverse ratios"
+   },
+   {
+    "code": "AHL3.10",
+    "name": "Compound angle identities"
+   },
+   {
+    "code": "AHL3.11",
+    "name": "Symmetry of trigonometric graphs"
+   },
+   {
+    "code": "AHL3.12",
+    "name": "Vectors"
+   },
+   {
+    "code": "AHL3.13",
+    "name": "Scalar product"
+   },
+   {
+    "code": "AHL3.14",
+    "name": "Vector equation of a line"
+   },
+   {
+    "code": "AHL3.15",
+    "name": "Pairs of lines"
+   },
+   {
+    "code": "AHL3.16",
+    "name": "Vector product"
+   },
+   {
+    "code": "AHL3.17",
+    "name": "Equations of planes"
+   },
+   {
+    "code": "AHL3.18",
+    "name": "Intersections and angles with planes"
+   }
+  ]
+ },
+ {
+  "id": "4",
+  "name": "Statistics and probability",
+  "subs": [
+   {
+    "code": "SL4.1",
+    "name": "Sampling and outliers"
+   },
+   {
+    "code": "SL4.2",
+    "name": "Presenting data"
+   },
+   {
+    "code": "SL4.3",
+    "name": "Averages and spread"
+   },
+   {
+    "code": "SL4.4",
+    "name": "Correlation and regression"
+   },
+   {
+    "code": "SL4.5",
+    "name": "Basic probability"
+   },
+   {
+    "code": "SL4.6",
+    "name": "Combined and conditional probability"
+   },
+   {
+    "code": "SL4.7",
+    "name": "Discrete random variables"
+   },
+   {
+    "code": "SL4.8",
+    "name": "Binomial distribution"
+   },
+   {
+    "code": "SL4.9",
+    "name": "Normal distribution"
+   },
+   {
+    "code": "SL4.10",
+    "name": "Regression of x on y"
+   },
+   {
+    "code": "SL4.11",
+    "name": "Conditional probability and independence"
+   },
+   {
+    "code": "SL4.12",
+    "name": "Standardised normal values"
+   },
+   {
+    "code": "AHL4.13",
+    "name": "Bayes’ theorem"
+   },
+   {
+    "code": "AHL4.14",
+    "name": "Continuous random variables"
+   }
+  ]
+ },
+ {
+  "id": "5",
+  "name": "Calculus",
+  "subs": [
+   {
+    "code": "SL5.1",
+    "name": "Limits and the idea of a derivative"
+   },
+   {
+    "code": "SL5.2",
+    "name": "Increasing and decreasing functions"
+   },
+   {
+    "code": "SL5.3",
+    "name": "Differentiating powers"
+   },
+   {
+    "code": "SL5.4",
+    "name": "Tangents and normals"
+   },
+   {
+    "code": "SL5.5",
+    "name": "Introduction to integration"
+   },
+   {
+    "code": "SL5.6",
+    "name": "Rules of differentiation"
+   },
+   {
+    "code": "SL5.7",
+    "name": "Second derivative"
+   },
+   {
+    "code": "SL5.8",
+    "name": "Maxima, minima and inflexion"
+   },
+   {
+    "code": "SL5.9",
+    "name": "Kinematics"
+   },
+   {
+    "code": "SL5.10",
+    "name": "Integrating standard functions"
+   },
+   {
+    "code": "SL5.11",
+    "name": "Definite integrals and areas"
+   },
+   {
+    "code": "AHL5.12",
+    "name": "Continuity, first principles and higher derivatives"
+   },
+   {
+    "code": "AHL5.13",
+    "name": "Limits and l’Hôpital’s rule"
+   },
+   {
+    "code": "AHL5.14",
+    "name": "Implicit differentiation and related rates"
+   },
+   {
+    "code": "AHL5.15",
+    "name": "More derivatives and integrals"
+   },
+   {
+    "code": "AHL5.16",
+    "name": "Substitution and integration by parts"
+   },
+   {
+    "code": "AHL5.17",
+    "name": "Areas and volumes of revolution"
+   },
+   {
+    "code": "AHL5.18",
+    "name": "Differential equations"
+   },
+   {
+    "code": "AHL5.19",
+    "name": "Maclaurin series"
+   }
+  ]
+ }
+]

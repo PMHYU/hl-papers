@@ -1,0 +1,10 @@
+{
+  "session": "2027",
+  "reading_minutes": 5,
+  "papers": {
+    "1": {"minutes": 120, "marks": 110, "weight": 30, "calculator": false, "A": [7, 9], "B": 3, "split": [52, 58]},
+    "2": {"minutes": 120, "marks": 110, "weight": 30, "calculator": true, "A": [7, 9], "B": 3, "split": [52, 58]},
+    "3": {"minutes": 75, "marks": 55, "weight": 20, "calculator": true, "questions": 2}
+  },
+  "topic_hours": {"1": 39, "2": 32, "3": 51, "4": 33, "5": 55}
+}

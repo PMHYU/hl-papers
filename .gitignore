@@ -1,0 +1,4 @@
+vendor/
+userdata/
+__pycache__/
+app/ui/mathjax.js

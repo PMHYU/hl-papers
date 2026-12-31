@@ -1,0 +1,50 @@
+@page { size: A4; margin: 0 }
+.paper { font: 11.5pt/1.42 "Times New Roman", Tinos, serif; color: #000 }
+.page { width: 210mm; height: 297mm; padding: 17mm 19mm 15mm 19mm; box-sizing: border-box; position: relative; background: #fff; break-after: page; overflow: hidden }
+.page:last-child { break-after: auto }
+.page .body { height: 253mm; display: flex; flex-direction: column }
+.page .top { height: 9mm; display: flex; justify-content: space-between; font-size: 10pt }
+.paper p { margin: 0 0 2.6mm }
+.paper .eq { text-align: center; margin: 1mm 0 3.4mm }
+.paper table.data { width: auto; margin: 1mm auto 4mm; border-collapse: collapse }
+.paper table.data th, .paper table.data td { border: .3mm solid #111; padding: 1.3mm 2.6mm; text-align: center; font-weight: normal; font-size: inherit; color: inherit; background: none }
+.paper table.data.tight { font-size: 10.5pt } .paper table.data.tight th, .paper table.data.tight td { padding: 1.3mm 1.1mm }
+.paper .aim { margin-bottom: 3mm }
+.qhead { display: flex; gap: 4mm; margin: 0 0 2.5mm; padding-top: 6mm }
+.body > .qhead:first-child, .sec + .qhead, .secn + .qhead { padding-top: 0 }
+.qhead b { width: 8mm }
+.stem { margin-left: 12mm; padding-bottom: .6mm }
+.part, .row { align-items: baseline }
+.row.fig { align-items: start }
+.part { display: grid; grid-template-columns: 9mm 1fr 12mm; margin-left: 12mm; padding: 1mm 0 }
+.part.sub { grid-template-columns: 9mm 9mm 1fr 12mm }
+.pm { text-align: right; align-self: start }
+.nb { white-space: nowrap }
+.cont { position: absolute; bottom: 8mm; left: 0; right: 0; text-align: center; font-weight: bold }
+.contd { font-weight: bold; margin: 0 0 3mm }
+.center { text-align: center; margin: 1mm 0 3mm }
+.figwrap { display: inline-block }
+.nts { text-align: right; font-size: 9.5pt; margin-top: -2mm }
+svg.fig { max-width: 100%; height: auto }
+.lines { flex: 1; margin: 4mm 0 0 12mm; border: .35mm solid #000; padding: 0 5mm; min-height: 60mm;
+  background: radial-gradient(circle at .5mm 8.6mm, #444 .16mm, transparent .2mm) 5mm 0/1.5mm 9mm repeat; background-clip: content-box; background-origin: content-box; background-position: 0 0 }
+.sec { font-weight: bold; text-align: center; font-size: 13pt; margin: 0 0 2mm }
+.body > * + .sec { margin-top: 9mm }
+.secn { text-align: center; margin: 0 0 6mm }
+.row { display: grid; grid-template-columns: 9mm 8mm 1fr 27mm; margin-left: 6mm; padding: 1.15mm 0 }
+.row .mk { text-align: right; font-weight: bold; font-style: italic; align-self: start }
+.row .tx p { margin: 0 }
+.tot { text-align: right; font-weight: bold; padding: .5mm 0 2.5mm }
+.tot.big { padding-bottom: 5mm }
+.qhead.ms { margin-bottom: 0 }
+.cover { height: 100%; display: flex; flex-direction: column }
+.cover .kick { font-size: 15pt; font-weight: bold; margin-top: 24mm }
+.cover .lev { font-size: 13pt; font-weight: bold }
+.cover h1 { font-size: 25pt; margin: 13mm 0 1mm }
+.cover .subt { font-size: 12.5pt }
+.cover .facts { margin: 12mm 0; border-top: .4mm solid #000; border-bottom: .4mm solid #000; padding: 4mm 0; line-height: 1.75 }
+.cover h2 { font-size: 13pt; margin: 0 0 2mm }
+.cover ul { margin: 0; padding-left: 6mm; line-height: 1.65 }
+.cover .disc { margin-top: auto; font-size: 9.5pt }
+mjx-container svg [stroke-width="0"] { stroke: none }
+mjx-container { margin: 0 !important }

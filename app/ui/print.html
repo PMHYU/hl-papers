@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Print</title><link rel="stylesheet" href="paper.css"><style>body{margin:0}</style>
+<script>MathJax = { tex: { inlineMath: [['$', '$']], displayMath: [] }, svg: { fontCache: 'local' }, options: { enableMenu: false }, startup: { typeset: false } }</script>
+<script src="mathjax.js"></script><script src="paper.js"></script><body><div id="root"></div>
+<script>
+chrome.webview.addEventListener('message', async e => {
+  const r = document.createElement('div'); document.getElementById('root').replaceChildren(r)
+  try { const res = await layoutPaper(r, e.data.blocks, e.data.running); await document.fonts.ready
+    chrome.webview.postMessage({ done: e.data.id, ...res }) } catch (x) { chrome.webview.postMessage({ done: e.data.id, error: String(x) }) } })
+chrome.webview.postMessage({ ready: 1 })
+</script></body></html>

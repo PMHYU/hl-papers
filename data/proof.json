@@ -1,0 +1,234 @@
+{
+ "version": "1.0",
+ "date": "27 December 2026",
+ "lead": "These are the results of the checks made before this version was released. No program can promise that every question is perfect, so this page also says what was not checked and where a target was missed.",
+ "sections": [
+  {
+   "h": "Question library",
+   "rows": [
+    [
+     "Question types",
+     "498, with a different structure each",
+     "Meets target"
+    ],
+    [
+     "Groups of related types",
+     "164: 108 short, 36 long and 20 Paper 3 investigations, each with at least three types",
+     "Meets target"
+    ],
+    [
+     "Syllabus",
+     "83 of 83 subtopics appear in at least one question",
+     "Meets target"
+    ]
+   ]
+  },
+  {
+   "h": "Correct answers",
+   "p": [
+    "Every question is solved twice: once when it is written, and once by a separate program that sees only the printed question. If the two answers differ, or any other check fails, the question is thrown away before you see it. The app repeats all of these checks for every question that it gives you.",
+    "The first full run found problems in 8 of the 498 types. In five, the printed answer was right but the second solution was not precise enough. In one, a table sometimes allowed two whole-number answers. Two could fail to produce a question. These were corrected, and those types were checked again in full."
+   ],
+   "rows": [
+    [
+     "Versions checked",
+     "164,316, at least 1,000 in each group",
+     "Meets target"
+    ],
+    [
+     "Unresolved disagreements",
+     "0",
+     "Meets target"
+    ],
+    [
+     "Held back by the strict pattern rules",
+     "55 (0.0%). These were not shown to be wrong; the app makes another version instead.",
+     ""
+    ]
+   ]
+  },
+  {
+   "h": "Can the checks find mistakes?",
+   "p": [
+    "Mistakes were planted on purpose in correct questions, one at a time, to see how many the checks catch. The target is 99%.",
+    "A miss means that a number in the working could be misprinted without the app noticing. The final answers and the marks are checked separately.",
+    "The changed numbers that no check noticed were in the working of these 40 groups: Approximating roots step by step; Bayes’ theorem with a calculator; Binomial expansions and unknown numbers; Complex numbers and the Argand diagram; Complex numbers in polar form; Counting principles; Cumulative frequency and percentiles; Differential equations; Differential equations solved exactly; Distances and volumes in space; Exact probability; Exact volumes of revolution; Exponents, logarithms and geometric sequences; First and second derivatives and going back; Games of chance; Games, walks and meetings; Implicit differentiation and related rates; Inequalities; Inequalities solved with a graph; Inflation, accounts and rates; Integration techniques; Lines and quadratics; Lines, parabolas and growth models; Methods of integration; Models for chance; Partial fractions; Planes, angles and reflections; Polynomials and their roots in depth; Roots, coefficients and graphs; Rules of differentiation; Rules that repeat; Sequences and series in context; Sequences defined by a rule; Sine and cosine models from data; Solids, planes and mirrors; Three-dimensional geometry; Triangles and planes in space; Trigonometric functions in depth; Trigonometric identities and equations; Vectors and geometry."
+   ],
+   "rows": [
+    [
+     "Wrong answer",
+     "493 of 493 caught (100.0%)",
+     "Meets target"
+    ],
+    [
+     "Misprinted value in the question",
+     "482 of 482 caught (100.0%)",
+     "Meets target"
+    ],
+    [
+     "Question and solution use different values",
+     "442 of 442 caught (100.0%)",
+     "Meets target"
+    ],
+    [
+     "Marks that do not add up",
+     "498 of 498 caught (100.0%)",
+     "Meets target"
+    ],
+    [
+     "Wrong value in a step",
+     "368 of 368 caught (100.0%)",
+     "Meets target"
+    ],
+    [
+     "Formula missing from the page",
+     "486 of 486 caught (100.0%)",
+     "Meets target"
+    ],
+    [
+     "One wrong number in a line of working, chosen at random",
+     "2012 of 2032 caught (99.0%)",
+     "Meets target"
+    ],
+    [
+     "Every number in every line of working, changed one at a time",
+     "13992 of 14073 caught (99.4%)",
+     "Meets target"
+    ]
+   ]
+  },
+  {
+   "h": "Solved from the printed text only",
+   "p": [
+    "Separate AI reviewers solved at least one question from every group. They saw only the printed question, not the markscheme. In the last round, for version 1.0, they solved 88 questions from the 61 newest groups.",
+    "They agreed with the markscheme on all but two parts. In one, the reviewer had written down the wrong quantity, and the markscheme was right. In the other, the question could be read in two ways, so it was rewritten.",
+    "The reviewers also suggested about 20 wording changes, and these were made. The changed questions passed the automatic checks again, but the reviewers did not solve them a second time."
+   ]
+  },
+  {
+   "h": "New questions",
+   "p": [
+    "For a new student who sits six complete three-paper exams one after another:"
+   ],
+   "rows": [
+    [
+     "Exam 1",
+     "All 24 questions come from new groups",
+     "No repeats"
+    ],
+    [
+     "Exam 2",
+     "All 24 questions come from new groups",
+     "No repeats"
+    ],
+    [
+     "Exam 3",
+     "All 24 questions come from new groups",
+     "No repeats"
+    ],
+    [
+     "Exam 4",
+     "On average, 0.1 of the 24 questions come from a group met before, and 0.0 are of the same type",
+     "Almost none"
+    ],
+    [
+     "Exam 5",
+     "On average, 1.2 of the 23 questions come from a group met before, and 0.1 are of the same type",
+     "Close"
+    ],
+    [
+     "Exam 6",
+     "On average, 4.4 of the 24 questions come from a group met before, and 0.7 are of the same type",
+     "Falls short"
+    ],
+    [
+     "Types with few versions",
+     "16 of the 498 types gave fewer than 30 different questions in this check; the smallest gave 5. The app uses other types once these run out.",
+     ""
+    ],
+    [
+     "Exactly the same question",
+     "Never shown twice. The app compares every new question with all the earlier ones.",
+     "Meets target"
+    ]
+   ]
+  },
+  {
+   "h": "Compared with the published exam format",
+   "p": [
+    "Measured on 54 generated exams."
+   ],
+   "rows": [
+    [
+     "Papers 1 and 2",
+     "110 marks in 120 minutes, about half in Section A",
+     "Matches"
+    ],
+    [
+     "Paper 3",
+     "two investigations, 55 marks in 75 minutes",
+     "Matches"
+    ],
+    [
+     "Number and algebra",
+     "18% of the marks; 19% of the teaching hours in the guide",
+     "Matches"
+    ],
+    [
+     "Functions",
+     "16% of the marks; 15% of the teaching hours in the guide",
+     "Matches"
+    ],
+    [
+     "Geometry and trigonometry",
+     "24% of the marks; 24% of the teaching hours in the guide",
+     "Matches"
+    ],
+    [
+     "Statistics and probability",
+     "15% of the marks; 16% of the teaching hours in the guide",
+     "Matches"
+    ],
+    [
+     "Calculus",
+     "26% of the marks; 26% of the teaching hours in the guide",
+     "Matches"
+    ],
+    [
+     "Mark types",
+     "33% method, 61% accuracy, 5% reasoning",
+     "Not compared"
+    ],
+    [
+     "Parts in a question",
+     "2.7 in Section A, 5.5 in Section B, 9.3 in Paper 3",
+     "Not compared"
+    ],
+    [
+     "Most common command terms",
+     "Find 56%, Show that 14%, Hence 8%, other 6%, Write down 5%, Use 4%",
+     "Not compared"
+    ]
+   ]
+  },
+  {
+   "h": "Using the app",
+   "rows": [
+    [
+     "No internet",
+     "The app contains no code that goes online. A whole practice and a timed exam, with marking and PDFs, were completed with the app's network access blocked.",
+     "Meets target"
+    ]
+   ]
+  },
+  {
+   "h": "Not checked",
+   "p": [
+    "Real IB papers: none were available when this version was made. The questions have not been compared with real papers for difficulty, length or style, and you have not been given a mix of real and generated questions to tell apart.",
+    "Difficulty levels are the author's judgement. No group of students has tried the questions.",
+    "The grade range uses boundaries copied by other websites, not taken from the IB directly.",
+    "The wording of proofs and explanations was read, but a program cannot check it completely. If something looks wrong, use Report a problem and that type disappears from your new practices."
+   ]
+  }
+ ]
+}

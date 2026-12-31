@@ -1,0 +1,327 @@
+import math
+import mpmath as mp
+import sympy as sp
+from ..core import family, need, sf3, approx, dots, root
+from ..tex import tx, signed, lin
+from ..fig import Axes, Plane
+from .g_analysis import T, aim, F_, fr, cf
+
+R = sp.Rational
+x, y, t, u, a_, b_, n_, p_, q_, k_ = sp.symbols('x y t u a b n p q k')
+AG = 'given result'
+dec = lambda v: str(float(v)) if R(str(v)).q != 1 else str(v)
+E_ = lambda s: rf'\mathrm{{e}}^{{{s}}}'
+lnt = lambda v: rf'\ln {v}' if sp.Rational(v).q == 1 else rf'\ln\left({tx(R(v))}\right)'
+
+
+@family('p3.exponential_functions', 'Functions built from exponentials',
+        {'matching_pair': ['AHL2.14', 'SL5.6', 'SL1.7', 'AHL5.16', 'SL2.9'], 'addition_rules': ['AHL5.12', 'AHL5.18', 'SL1.7', 'AHL2.14'], 's_curve': ['SL2.9', 'SL5.8', 'AHL5.16', 'AHL4.14', 'SL2.2']},
+        (3,), '3', {'matching_pair': 4, 'addition_rules': 5, 's_curve': 4}, points='')
+def exponential_functions(q, r, route):
+    if route == 'matching_pair':
+        C, S_ = (sp.exp(x)+sp.exp(-x))/2, (sp.exp(x)-sp.exp(-x))/2
+        q.stem = aim('two functions that are built from exponential functions and behave in some ways like cosine and sine') + T(r'<p>For $x\in\mathbb{R}$, let $C(x)=\dfrac{\mathrm{e}^x+\mathrm{e}^{-x}}{2}$ and $S(x)=\dfrac{\mathrm{e}^x-\mathrm{e}^{-x}}{2}$.</p>')
+        P = q.part(T('<p>Show that $C$ is an even function and that $S$ is an odd function.</p>'), 2, sub='i').proof()
+        P.step(r'$C(-x)=\frac{\mathrm{e}^{-x}+\mathrm{e}^x}{2}=C(x)$, so $C$ is even', 'A1', (C.subs(x, -x), C)).step(r'$S(-x)=\frac{\mathrm{e}^{-x}-\mathrm{e}^x}{2}=-S(x)$, so $S$ is odd', 'A1', (S_.subs(x, -x), -S_)).note('Replace x by −x and compare with the original function.')
+        P = q.part(T(r'<p>Show that $\left(C(x)\right)^2-\left(S(x)\right)^2=1$.</p>'), 2, sub='ii').proof()
+        P.step(r'$\frac{\mathrm{e}^{2x}+2+\mathrm{e}^{-2x}}{4}-\frac{\mathrm{e}^{2x}-2+\mathrm{e}^{-2x}}{4}$', 'M1A1', (sp.expand(C**2), (sp.exp(2*x)+2+sp.exp(-2*x))/4), (sp.expand(S_**2), (sp.exp(2*x)-2+sp.exp(-2*x))/4)).step(AG, 'AG').note('Square both brackets. The middle terms do not cancel, because they have opposite signs.')
+        P = q.part(T("<p>Show that $C'(x)=S(x)$ and $S'(x)=C(x)$, and hence find the coordinates of the minimum point on the graph of $C$.</p>"), 5, sub='iii').ans('tuple', (sp.Integer(0), sp.Integer(1)), r'\left(0,\,1\right)')
+        P.step(r"$C'(x)=\frac{\mathrm{e}^x-\mathrm{e}^{-x}}{2}=S(x)$", 'A1', (sp.diff(C, x), S_)).step(r"$S'(x)=\frac{\mathrm{e}^x+\mathrm{e}^{-x}}{2}=C(x)$", 'A1', (sp.diff(S_, x), C)).step(r'$S(x)=0$ gives $\mathrm{e}^{2x}=1$, so $x=0$', 'M1').step('the second derivative of $C$ is $C$, which is positive, so this is a minimum', 'R1').step(r'$\left(0,\,1\right)$', 'A1').note('Solve S(x) = 0. The second derivative of C is C itself.')
+        tt, o = r.choice([2, 3, 4, 5, 6, 7]), r.choice([R(1, 2), R(-1, 2), R(-1), R(0), R(1, 4), R(-3, 2), R(3, 4), R(-2)])
+        c1 = R(tt*tt + 1, 2*tt)
+        B, D = -2*(c1+o), 1 + 2*c1*o
+        L = sp.ilcm(B.q, D.q)
+        g = sp.igcd(L, B*L, D*L)
+        A1, B1, D1 = [sp.Integer(v*L/g) for v in (1, B, D)]
+        need(B1 != 0 and D1 != 0 and max(abs(B1), abs(D1)) < 100)
+        P = q.part(T('<p>Show that $C(2x)=2\\left(C(x)\\right)^2-1$.</p>'), 2, sub='i').proof()
+        P.step(r'$2\left(\frac{\mathrm{e}^x+\mathrm{e}^{-x}}{2}\right)^2-1=\frac{\mathrm{e}^{2x}+2+\mathrm{e}^{-2x}}{2}-1$', 'M1', (sp.expand(2*C**2-1), (sp.exp(2*x)+2+sp.exp(-2*x))/2-1)).step(r'$=\frac{\mathrm{e}^{2x}+\mathrm{e}^{-2x}}{2}$', 'A1', ((sp.exp(2*x)+2+sp.exp(-2*x))/2-1, C.subs(x, 2*x))).step(AG, 'AG').note('Start from the right-hand side and use the definition.')
+        eq = lin([(A1, 'C(2x)'), (B1, 'C(x)'), (D1, '')])
+        P = q.part(T('<p>Hence solve the equation $§C(2x)§C(x)§=0$, giving your answers as exact values.</p>', q.g('A1', A1) if A1 != 1 else '', q.g('B1', B1, signed(B1)) if abs(B1) != 1 else q.g('B1', B1, signed(B1)), q.g('D1', D1, signed(D1))), 6, sub='ii').ans('set', [sp.log(tt), -sp.log(tt)], rf'x=\pm\ln {tt}')
+        v = sp.Symbol('c')
+        P.step(f'${lin([(2*A1, "c^2"), (B1, "c"), (D1-A1, "")])}=0$, where $c=C(x)$', 'M1A1', (A1*(2*v*v-1)+B1*v+D1, 2*A1*v*v+B1*v+D1-A1)).step(f'the solutions of this quadratic are ${tx(c1)}$ and ${tx(o)}$', 'A1', (2*A1*c1**2+B1*c1+D1-A1, 0), (2*A1*o**2+B1*o+D1-A1, 0)).step(rf'$C(x)\geq 1$, so $C(x)={tx(c1)}$ only', 'R1')
+        P.step(rf'attempt to solve a quadratic in $\mathrm{{e}}^x$: $\mathrm{{e}}^{{2x}}-{tx(2*c1)}\mathrm{{e}}^x+1=0$', 'M1', (tt*tt - 2*c1*tt + 1, 0)).step(rf'$x=\pm\ln {tt}$', 'A1').note('Use part (b)(i) to get a quadratic in C(x). One root is impossible, because the minimum of C is 1.')
+        P = q.part(T(r'<p>Given that $y=S(x)$, show that $x=\ln\left(y+\sqrt{y^2+1}\right)$.</p>'), 4, sub='i').proof()
+        P.step(r'$\mathrm{e}^{2x}-2y\,\mathrm{e}^x-1=0$', 'M1A1').step(r'$\mathrm{e}^x=y\pm\sqrt{y^2+1}$', 'A1').step(r'$\sqrt{y^2+1}>y$ and $\mathrm{e}^x>0$, so the positive sign is taken', 'R1').step(AG, 'AG').note('Multiply by 2eˣ to get a quadratic in eˣ. Give a reason for the sign.')
+        s = r.choice([R(3, 2), R(5, 3), sp.Integer(2), R(5, 2), sp.Integer(3), sp.Integer(4), sp.Integer(5), R(4, 3), R(7, 2), sp.Integer(6)])
+        w = (s - 1/s)/2
+        P = q.part(T(r'<p>Use the substitution $x=S(u)$ to find the exact value of $\displaystyle\int_0^{§}\dfrac{1}{\sqrt{x^2+1}}\,\mathrm{d}x$.</p>', q.g('w', w)), 4, sub='ii').ans('value', sp.log(s), lnt(s))
+        P.step(r'$\mathrm{d}x=C(u)\,\mathrm{d}u$', 'M1').step(r'$\sqrt{\left(S(u)\right)^2+1}=C(u)$, so the integral is $\int 1\,\mathrm{d}u$', 'A1').step(rf'the upper limit is $\ln\left({tx(w)}+\sqrt{{{tx(w*w+1)}}}\right)$', 'M1').step(f'${lnt(s)}$', 'A1').note('Use parts (a)(ii) and (c)(i). After the substitution, the integrand becomes 1.')
+        aa, bb = r.int(4, 25), r.int(5, 30)
+        need(.5 < bb/aa < 2.2)
+        P = q.part(T(r"<p>A chain hangs in the shape of the curve $y=a\,C\left(\dfrac{x}{a}\right)$ for $-b\leq x\leq b$, where $a,\,b>0$. You may use the fact that the length of a curve $y=f(x)$ from $x=x_1$ to $x=x_2$ is $\displaystyle\int_{x_1}^{x_2}\sqrt{1+\left(f'(x)\right)^2}\,\mathrm{d}x$.</p><p>Show that the length of the chain is $2a\,S\left(\dfrac{b}{a}\right)$.</p>"), 4, sub='i').proof()
+        P.step(r"$\frac{\mathrm{d}y}{\mathrm{d}x}=S\left(\frac{x}{a}\right)$", 'A1').step(r'$1+\left(S\left(\frac{x}{a}\right)\right)^2=\left(C\left(\frac{x}{a}\right)\right)^2$', 'M1').step(r'$\int_{-b}^{b}C\left(\frac{x}{a}\right)\,\mathrm{d}x=\left[a\,S\left(\frac{x}{a}\right)\right]_{-b}^{b}$', 'A1').step(r'$=a\,S\left(\frac{b}{a}\right)-a\,S\left(-\frac{b}{a}\right)$, and $S$ is odd', 'R1').step(AG, 'AG').note('Use the identity in part (a)(ii) to remove the square root.')
+        ln_ = 2*aa*mp.sinh(mp.mpf(bb)/aa)
+        P = q.part(T('<p>Find the length of the chain when $a=§$ and $b=§$.</p>', q.g('aa', aa), q.g('bb', bb)), 2, sub='ii').ans('value', ln_, sf=True).step(rf'$2\times {aa}\times\frac{{{E_(fr(bb, aa))}-{E_("-"+fr(bb, aa))}}}{{2}}$', 'M1').step(f'$={approx(ln_)}$', 'A1').note('Use the definition of S. Put the whole fraction in the exponent.')
+    elif route == 'addition_rules':
+        q.stem = (aim('functions that satisfy a rule for adding or multiplying their inputs')
+                  + T('<p>In this question, all functions are differentiable at every point of their domains.</p><p>The function $f$ has domain $\\mathbb{R}$. It satisfies $f(x+y)=f(x)\\,f(y)$ for all $x,\\,y\\in\\mathbb{R}$, and $f(0)\\neq 0$.</p>'))
+        P = q.part(T('<p>Show that $f(0)=1$.</p>'), 2, sub='i').proof().step('$x=y=0$ gives $f(0)=\\left(f(0)\\right)^2$', 'M1').step('$f(0)\\neq 0$, so $f(0)$ can be divided out', 'R1').step('$f(0)=1$', 'AG').note('Choose simple values for x and y in the rule.')
+        P = q.part(T('<p>Show that $f(x)>0$ for all $x\\in\\mathbb{R}$.</p>'), 3, sub='ii').proof()
+        P.step(r'$f(x)=f\left(\frac{x}{2}+\frac{x}{2}\right)=\left(f\left(\frac{x}{2}\right)\right)^2\geq 0$', 'M1A1').step(r'$f(x)\,f(-x)=f(0)=1$, so $f(x)$ is never $0$', 'R1').step(AG, 'AG').note('Write x as the sum of two equal numbers. Then show that zero is impossible.')
+        P = q.part(T("<p>Let $f'(0)=k$. Use the definition of the derivative as a limit to show that $f'(x)=k\\,f(x)$.</p>"), 3, sub='i').proof()
+        P.step(r"$f'(x)=\lim_{h\to 0}\frac{f(x+h)-f(x)}{h}$", 'M1').step(r'$=f(x)\lim_{h\to 0}\frac{f(h)-1}{h}$', 'A1').step(r"$=f(x)\lim_{h\to 0}\frac{f(h)-f(0)}{h}=f(x)\,f'(0)$", 'A1').step(AG, 'AG').note('Use the rule on f(x + h) and take out f(x). The limit that is left is the derivative at 0.')
+        P = q.part(T(r'<p>Hence show that $f(x)=\mathrm{e}^{kx}$.</p>'), 4, sub='ii').proof()
+        P.step(r'$\int\frac{1}{y}\,\mathrm{d}y=\int k\,\mathrm{d}x$, where $y=f(x)$', 'M1').step(r'$\ln y=kx+c$, since $y>0$', 'A1').step('$f(0)=1$ gives $c=0$', 'M1A1').step(AG, 'AG').note('Separate the variables. Use part (a)(i) to find the constant.')
+        m, base = r.int(2, 6), r.int(2, 9)
+        P = q.part(T("<p>Given that $f(§)=§$, find the exact value of $f'(0)$.</p>", q.g('m', m), q.g('v', base**r.choice([1, 2]) if m > 2 else base)), 2, sub='iii')
+        v = int(q.given['v'])
+        kk = sp.log(v)/m
+        P.ans('value', kk, rf'\frac{{\ln {v}}}{{{m}}}').step(rf'$\mathrm{{e}}^{{{m}k}}={v}$', 'M1').step(rf"$f'(0)=\frac{{\ln {v}}}{{{m}}}$", 'A1').note('Substitute the numbers into the exponential and take logarithms.')
+        P = q.part(T('<p>The function $g$ has domain $x>0$ and satisfies $g(xy)=g(x)+g(y)$ for all $x,\\,y>0$.</p><p>Show that $g(1)=0$.</p>'), 1, sub='i').proof().step('$x=y=1$ gives $g(1)=2g(1)$, so $g(1)=0$', 'A1').note('Choose the value of x and y that is not changed by multiplying.')
+        P = q.part(T("<p>By differentiating both sides of $g(xy)=g(x)+g(y)$ with respect to $x$, with $y$ constant, show that $g'(y)=\\dfrac{g'(1)}{y}$.</p>"), 3, sub='ii').proof()
+        P.step("$y\\,g'(xy)=g'(x)$", 'M1A1').step("$x=1$ gives $y\\,g'(y)=g'(1)$", 'M1').step(AG, 'AG').note('Use the chain rule on the left. The derivative of g(y) is zero, because y is constant.')
+        bs, e1, e2 = r.choice([2, 3, 5]), r.int(2, 4), r.int(5, 7)
+        e2 = e2 if bs == 2 else r.int(1, 4)
+        need(e1 != e2)
+        w = r.int(2, 12)
+        P = q.part(T('<p>Hence find the value of $g(§)$, given that $g(§)=§$.</p>', q.g('G2', bs**e2), q.g('G1', bs**e1), q.g('w', w)), 4, sub='iii').ans('value', R(w*e2, e1))
+        P.step(r"$g(x)=c\ln x$, where $c=g'(1)$ and the constant of integration is $0$ because $g(1)=0$", 'M1A1').step(rf'$c=\frac{{{w}}}{{\ln {bs**e1}}}$', 'A1').step(rf'$\frac{{{w}\ln {bs**e2}}}{{\ln {bs**e1}}}={tx(R(w*e2, e1))}$', 'A1', (sp.Float(w)*sp.log(bs**e2)/sp.log(bs**e1), sp.Float(R(w*e2, e1)))).note(f'Integrate to find g. Both numbers are powers of {bs}, so the answer is exact.')
+        mm = r.int(2, 9)
+        P = q.part(T(r"<p>The function $h$ is defined on an open interval that contains $0$. It satisfies $h(x+y)=\dfrac{h(x)+h(y)}{1-h(x)\,h(y)}$ whenever both sides are defined. Also $h(0)=0$ and $h'(0)=§$.</p><p>Use the definition of the derivative as a limit to show that $h'(x)=§\left(1+\left(h(x)\right)^2\right)$. You may use the letter $s$ for the small change in $x$.</p>", q.g('mm', mm), q.g('mm', mm)), 5, sub='i').proof()
+        A, B = sp.symbols('A B')
+        P.step(r'$h(x+s)-h(x)=\frac{h(x)+h(s)}{1-h(x)\,h(s)}-h(x)$', 'M1').step(r'$=\frac{h(s)\left(1+\left(h(x)\right)^2\right)}{1-h(x)\,h(s)}$', 'A1', ((A+B)/(1-A*B)-A, B*(1+A*A)/(1-A*B))).step(r"$h'(x)=\lim_{s\to 0}\frac{h(s)}{s}\times\frac{1+\left(h(x)\right)^2}{1-h(x)\,h(s)}$", 'M1').step(rf"$\lim_{{s\to 0}}\frac{{h(s)}}{{s}}=h'(0)={mm}$", 'A1').step(r'$h(s)\to 0$, so the denominator tends to $1$', 'R1').step(AG, 'AG').note('Combine the fractions first. Then look for the limit that is the derivative at 0.')
+        c = r.choice([(sp.Integer(1), sp.pi/4, r'1'), (sp.sqrt(3), sp.pi/3, r'\sqrt{3}'), (sp.sqrt(3)/3, sp.pi/6, r'\dfrac{1}{\sqrt{3}}')])
+        X = c[1]/mm
+        den = int(sp.pi/X)
+        P = q.part(T('<p>Hence find $h(x)$, and find the smallest positive value of $x$ for which $h(x)=§$.</p>', q.g('c', c[0], c[2])), 5, sub='ii').ans('expr', sp.tan(mm*x), rf'\tan {mm}x', names=('h(x)',)).ans('value', X, rf'x=\frac{{\pi}}{{{den}}}', names=('x',))
+        P.step(rf'$\int\frac{{1}}{{1+y^2}}\,\mathrm{{d}}y=\int {mm}\,\mathrm{{d}}x$, where $y=h(x)$', 'M1').step(rf'$\arctan y={mm}x+c$, and $h(0)=0$ gives $c=0$', 'A1').step(rf'$h(x)=\tan {mm}x$', 'A1').step(rf'${mm}x={tx(c[1])}$', 'M1', (mm*X, c[1])).step(rf'$x=\frac{{\pi}}{{{den}}}$', 'A1').note('Separate the variables. The rule for h should remind you of a compound angle identity.')
+    else:
+        q.stem = aim('a function whose graph has the shape of a letter S, and use it to model probabilities') + T(r'<p>For $x\in\mathbb{R}$, let $L(x)=\dfrac{1}{1+\mathrm{e}^{-x}}$.</p>')
+        L = 1/(1+sp.exp(-x))
+        P = q.part(T("<p>Show that $L'(x)=L(x)\\left(1-L(x)\\right)$.</p>"), 3, sub='i').proof()
+        P.step(r"$L'(x)=\frac{\mathrm{e}^{-x}}{\left(1+\mathrm{e}^{-x}\right)^2}$", 'M1A1', (sp.diff(L, x), sp.exp(-x)/(1+sp.exp(-x))**2)).step(r'$1-L(x)=\frac{\mathrm{e}^{-x}}{1+\mathrm{e}^{-x}}$', 'A1', (1-L, sp.exp(-x)/(1+sp.exp(-x)))).step(AG, 'AG').note('Use the chain rule on a power of −1. Then split the fraction into two factors.')
+        P = q.part(T('<p>Show that $L(x)+L(-x)=1$, and describe the symmetry of the graph of $L$.</p>'), 3, sub='ii').proof()
+        P.step(r'$L(-x)=\frac{1}{1+\mathrm{e}^x}=\frac{\mathrm{e}^{-x}}{\mathrm{e}^{-x}+1}$', 'M1', (1/(1+sp.exp(x)), sp.exp(-x)/(sp.exp(-x)+1))).step(r'$L(x)+L(-x)=\frac{1+\mathrm{e}^{-x}}{1+\mathrm{e}^{-x}}=1$', 'A1').step(r'the graph has rotational symmetry of $180^\circ$ about the point $\left(0,\,\frac{1}{2}\right)$', 'A1').note('Multiply the numerator and denominator of L(−x) by e to the power −x. The mean of the two heights is always one half.')
+        P = q.part(T("<p>Use part (a)(i) to show that $L''(x)=L'(x)\\left(1-2L(x)\\right)$, and hence find the coordinates of the point of inflexion on the graph of $L$.</p>"), 5, sub='iii').ans('tuple', (sp.Integer(0), R(1, 2)), r'\left(0,\,\frac{1}{2}\right)')
+        P.step(r"$L''(x)=L'(x)\left(1-L(x)\right)-L(x)\,L'(x)$", 'M1A1', (sp.diff(L, x, 2), sp.diff(L, x)*(1-2*L))).step(r"$L'(x)>0$, so $L''(x)=0$ only when $L(x)=\frac{1}{2}$", 'M1').step(r"$L$ is increasing, so $1-2L(x)$ changes sign at this point", 'R1').step(r'$\left(0,\,\frac{1}{2}\right)$', 'A1').note('Differentiate the product with the product rule and the chain rule. Check that the sign changes.')
+        P = q.part(T('<p>Find an expression for $L^{-1}(x)$, for $0<x<1$.</p>'), 3, sub='i').ans('expr', sp.log(x/(1-x)), r'\ln\left(\frac{x}{1-x}\right)')
+        P.step(r'$x=\frac{1}{1+\mathrm{e}^{-y}}$, so $\mathrm{e}^{-y}=\frac{1}{x}-1$', 'M1A1').step(r'$L^{-1}(x)=\ln\left(\frac{x}{1-x}\right)$', 'A1').note('Exchange x and y, make the exponential the subject, and use a logarithm law.')
+        ctx, un, wh = r.choice([('A student who studies for $x$ hours passes a test', 'hours', 'studying'), ('A person who trains for $x$ weeks completes a race', 'weeks', 'training'), ('A trainee pilot who practises for $x$ hours lands correctly in a simulator', 'hours', 'practising')])
+        x1, x2 = r.int(1, 6), r.int(8, 20)
+        p1, p2 = r.choice(['0.1', '0.15', '0.2', '0.25', '0.3', '0.35']), r.choice(['0.6', '0.65', '0.7', '0.75', '0.8', '0.85'])
+        lo = lambda v: mp.log(F_(R(v))/(1-F_(R(v))))
+        a = (lo(p2)-lo(p1))/(x2-x1)
+        b = lo(p1) - a*x1
+        need(abs(b) > .2)
+        P = q.part(T(f'<p>{ctx} with probability $L(ax+b)$, where $a$ and $b$ are constants. The probability is $§$ when $x=§$, and it is $§$ when $x=§$.</p><p>Find the value of $a$ and the value of $b$.</p>', q.g('p1', p1), q.g('x1', x1), q.g('p2', p2), q.g('x2', x2)), 4, sub='ii').ans('value', a, sf=True, names=('a',)).ans('value', b, sf=True, names=('b',))
+        P.step(rf'${cf(x1)}a+b=\ln\left(\frac{{{p1}}}{{{dec(1-R(p1))}}}\right)$ and ${x2}a+b=\ln\left(\frac{{{p2}}}{{{dec(1-R(p2))}}}\right)$', 'M1A1', (x1*a+b, lo(p1)), (x2*a+b, lo(p2))).step(f'$a={approx(a)}$', 'A1').step(f'$b={approx(b)}$', 'A1').note('Use the inverse function to turn each probability into a linear equation.', 'Equations → system of two linear equations, or solve by subtracting.')
+        lv = r.choice(['0.9', '0.95', '0.98'])
+        X = (lo(lv)-b)/a
+        P = q.part(T(f'<p>Find the number of {un} of {wh} needed for this probability to be $§$.</p>', q.g('lv', lv)), 2, sub='iii').ans('value', X, sf=True).step(rf'$ax+b=\ln\left(\frac{{{lv}}}{{{dec(1-R(lv))}}}\right)$', 'M1').step(f'$x={approx(X)}$ {un}', 'A1').note('Use the stored values of a and b, not the rounded ones.')
+        P = q.part(T(f'<p>Find the greatest rate at which this probability increases, per {un[:-1]}.</p>'), 2, sub='iv').ans('value', a/4, sf=True).step(r"the greatest value of $L'$ is $\frac{1}{4}$, so the greatest rate is $\frac{a}{4}$", 'M1').step(f'$={approx(a/4)}$', 'A1').note('The graph is steepest at its point of inflexion. Remember the factor a from the chain rule.')
+        P = q.part(T(r'<p>Show that $\displaystyle\int L(x)\,\mathrm{d}x=\ln\left(1+\mathrm{e}^x\right)+c$.</p>'), 2, sub='i').proof().step(r'$L(x)=\frac{\mathrm{e}^x}{\mathrm{e}^x+1}$', 'M1', (L, sp.exp(x)/(sp.exp(x)+1))).step('the numerator is the derivative of the denominator, and the denominator is positive', 'R1', (sp.diff(sp.log(1+sp.exp(x)), x), L)).step(AG, 'AG').note('Multiply the numerator and denominator by eˣ. You could also differentiate the answer.')
+        P = q.part(T(r'<p>Hence find the exact value of $\displaystyle\lim_{m\to\infty}\int_0^m\left(1-L(x)\right)\,\mathrm{d}x$.</p>'), 4, sub='ii').ans('value', sp.log(2), r'\ln 2')
+        P.step(r'$\left[x-\ln\left(1+\mathrm{e}^x\right)\right]_0^m=m-\ln\left(1+\mathrm{e}^m\right)+\ln 2$', 'M1A1').step(r'$m-\ln\left(1+\mathrm{e}^m\right)=-\ln\left(1+\mathrm{e}^{-m}\right)\to 0$', 'M1').step(r'$\ln 2$', 'A1').note('Write m as a logarithm, so that the two large terms can be combined.')
+        nn = r.int(2, 20)
+        P = q.part(T(r"<p>A continuous random variable $X$ has probability density function $L'(x)$, for $x\in\mathbb{R}$. Find the exact value of $\mathrm{P}(-\ln §<X<\ln §)$.</p>", q.g('nn', nn), q.g('nn', nn)), 3).ans('value', R(nn-1, nn+1))
+        P.step(rf'$L\left(\ln {nn}\right)-L\left(-\ln {nn}\right)$', 'M1').step(rf'$=\frac{{{nn}}}{{{nn+1}}}-\frac{{1}}{{{nn+1}}}$', 'A1', (R(nn, nn+1)-R(1, nn+1), R(nn-1, nn+1))).step(f'$={tx(R(nn-1, nn+1))}$', 'A1').note('The integral of the derivative is the function itself. Simplify the exponentials of logarithms.')
+
+
+@family('p3.areas', 'Areas and volumes that follow a rule',
+        {'power_curves': ['SL5.11', 'AHL5.17', 'AHL5.18', 'AHL5.12'], 'parabola_segments': ['SL5.11', 'SL5.4', 'SL1.8', 'SL2.6'], 'long_horn': ['AHL5.17', 'SL5.11', 'AHL5.12', 'SL5.10']},
+        (3,), '3', {'power_curves': 5, 'parabola_segments': 4, 'long_horn': 4}, points='ABCDPQO')
+def areas(q, r, route):
+    if route == 'power_curves':
+        q.stem = (aim('areas and volumes connected with the curves $y=x^n$, and to find all curves that have the same property')
+                  + T('<p>Let $n>0$. The point $P(a,\\,a^n)$, where $a>0$, lies on the curve $y=x^n$, where $x\\geq 0$. Region $U$ is enclosed by the curve, the $x$-axis and the line $x=a$. Region $W$ is enclosed by the curve, the $y$-axis and the line $y=a^n$.</p>') + '{FIG}')
+        c0 = lambda v: v*v/3
+        q.figure = Axes(-.4, 3.9, -.4, 4.2, 280, 210).plot(c0, 0, 3.45).line(3, 0, 3, 3).line(0, 3, 3, 3).dot(3, 3, 'P', 7, 4).label(2.3, .6, 'U').label(1, 1.9, 'W').svg()
+        N, A = r.int(2, 5), r.int(2, 6)
+        need(A**(N+1) < 3000)
+        v1 = R(A**(N+1), N+1)
+        P = q.part(T('<p>Find the area of region $U$ when $n=§$ and $a=§$.</p>', q.g('N', N), q.g('A', A)), 2, sub='i').ans('value', v1).step(rf'$\int_0^{{{A}}}x^{N}\,\mathrm{{d}}x=\left[\frac{{x^{{{N+1}}}}}{{{N+1}}}\right]_0^{{{A}}}$', 'M1').step(f'$={tx(v1)}$', 'A1').note('Integrate the curve between 0 and a.')
+        P = q.part(T('<p>Show that, for every value of $a$, the area of region $W$ is $n$ times the area of region $U$.</p>'), 4, sub='ii').proof()
+        P.step(r'area of $U=\int_0^a x^n\,\mathrm{d}x=\frac{a^{n+1}}{n+1}$', 'A1').step(r'area of $W=a\times a^n-\frac{a^{n+1}}{n+1}$', 'M1').step(r'$=\frac{\left(n+1\right)a^{n+1}-a^{n+1}}{n+1}=\frac{n\,a^{n+1}}{n+1}$', 'A1A1', (1-1/(n_+1), n_/(n_+1))).step(AG, 'AG').note('The two regions together make a rectangle.')
+        P = q.part(T(r"<p>Now suppose that $f$ is any function that is increasing and differentiable for $x>0$ and continuous for $x\geq 0$, with $f(0)=0$. Regions $U$ and $W$ are defined in the same way for the curve $y=f(x)$. For every $a>0$, the area of $W$ is $n$ times the area of $U$.</p><p>Let $F(x)=\displaystyle\int_0^x f(t)\,\mathrm{d}t$. Explain why $x\,f(x)=(n+1)F(x)$.</p>"), 2, sub='i').proof()
+        P.step('the area of $U$ is $F(x)$, and the areas of $U$ and $W$ add to the area of the rectangle, $x\\,f(x)$', 'R1').step('$F(x)+n\\,F(x)=x\\,f(x)$', 'A1').step(AG, 'AG').note('Use the rectangle again, with x in place of a.')
+        P = q.part(T("<p>By differentiating this equation, show that $x\\,f'(x)=n\\,f(x)$.</p>"), 3, sub='ii').proof()
+        P.step("$F'(x)=f(x)$", 'A1').step("$f(x)+x\\,f'(x)=\\left(n+1\\right)f(x)$", 'M1A1').step(AG, 'AG').note('Use the product rule on the left. The derivative of the area function is the original function.')
+        P = q.part(T('<p>Hence find $f(x)$ in terms of $x$, $n$ and a positive constant $k$.</p>'), 4, sub='iii').ans('expr', k_*x**n_, 'k\\,x^n')
+        P.step(r'attempt to separate the variables: $\int\frac{1}{y}\,\mathrm{d}y=\int\frac{n}{x}\,\mathrm{d}x$', 'M1').step(r'$\ln y=n\ln x+c$', 'A1A1').step(r'$f(x)=k\,x^n$, where $k=\mathrm{e}^c$', 'A1').note('After integrating, use a law of logarithms before you take exponentials.')
+        P = q.part(T('<p>Return to the curve $y=x^n$. Region $U$ is rotated through $2\\pi$ radians about the $x$-axis. Find the volume of the solid formed, in terms of $a$ and $n$.</p>'), 3, sub='i').ans('expr', sp.pi*a_**(2*n_+1)/(2*n_+1), r'\frac{\pi\,a^{2n+1}}{2n+1}')
+        P.step(r'$\pi\int_0^a\left(x^n\right)^2\,\mathrm{d}x$', 'M1').step(r'$=\pi\left[\frac{x^{2n+1}}{2n+1}\right]_0^a$', 'A1').step(r'$=\frac{\pi\,a^{2n+1}}{2n+1}$', 'A1').note('Square the function before you integrate.')
+        P = q.part(T(r'<p>Region $W$ is rotated through $2\pi$ radians about the $y$-axis. Show that the volume of the solid formed is $\dfrac{\pi n\,a^{n+2}}{n+2}$.</p>'), 4, sub='ii').proof()
+        P.step(r'$x^2=y^{\frac{2}{n}}$', 'A1').step(r'$\pi\int_0^{a^n}y^{\frac{2}{n}}\,\mathrm{d}y$', 'M1').step(r'$=\pi\left[\frac{n}{n+2}\,y^{\frac{n+2}{n}}\right]_0^{a^n}$', 'A1', (1/(2/n_+1), n_/(n_+2))).step(r'$\left(a^n\right)^{\frac{n+2}{n}}=a^{n+2}$', 'A1').step(AG, 'AG').note('Make x² the subject, and use limits for y, not for x.')
+        M = r.choice([v for v in (3, 4, 5, 6, 7, 8) if v != N])
+        rhs = R(M*(2*M+1), M+2)
+        av = mp.root(F_(rhs), M-1) if M > 2 else rhs
+        ex = M == 2
+        P = q.part(T('<p>Find the value of $a$ for which these two volumes are equal when $n=§$.</p>', q.g('M', M)), 3, sub='iii')
+        P.ans('value', av, f'a={tx(av)}') if ex else P.ans('value', av, f'a={sf3(av)}', sf=True)
+        P.step(rf'$\frac{{a^{{{2*M+1}}}}}{{{2*M+1}}}=\frac{{{M}a^{{{M+2}}}}}{{{M+2}}}$', 'M1').step(rf'${"a" if M == 2 else f"a^{M-1}"}={tx(rhs)}$', 'A1').step(f'$a={tx(av) if ex else approx(av)}$', 'A1').note('Divide by the common power of a, since a is not zero.')
+        P = q.part(T(r'<p>For $n>1$, the curves $y=x^n$ and $y=x^{\frac{1}{n}}$ enclose a region between $x=0$ and $x=1$. Show that the area of this region is $\dfrac{n-1}{n+1}$.</p>'), 3, sub='i').proof()
+        P.step(r'$\int_0^1\left(x^{\frac{1}{n}}-x^n\right)\,\mathrm{d}x$', 'M1').step(r'$=\frac{n}{n+1}-\frac{1}{n+1}$', 'A1A1', (1/(1/n_+1)-1/(n_+1), (n_-1)/(n_+1))).step(AG, 'AG').note('Between 0 and 1 the root is above the power. You can also use part (a)(ii) and the symmetry in y = x.')
+        lv = r.choice(['0.9', '0.95', '0.96', '0.98', '0.99'])
+        lim = (1+R(lv))/(1-R(lv))
+        K = int(lim) + 1
+        P = q.part(T('<p>Find the least integer $n$ for which this area is greater than $§$.</p>', q.g('lv', lv)), 2, sub='ii').ans('value', sp.Integer(K), f'n={K}').step(rf'$n-1>{lv}\left(n+1\right)$, so $n>{tx(lim)}$', 'M1', ((lim-1)/(lim+1), R(lv))).step(f'$n={K}$', 'A1').note('Multiply by n + 1, which is positive. The value must be strictly greater.')
+    elif route == 'parabola_segments':
+        q.stem = (aim('the area between a parabola and a chord, and an ancient method for finding it with triangles')
+                  + T('<p>The points $A(p,\\,p^2)$ and $B(q,\\,q^2)$, where $p<q$, lie on the curve $y=x^2$. The region enclosed by the curve and the chord $[AB]$ is called a <b>segment</b> of the parabola. The point $C$ is on the curve, and its $x$-coordinate is $\\dfrac{p+q}{2}$. The diagram shows one example.</p>') + '{FIG}')
+        f0 = lambda v: v*v
+        q.figure = Axes(-1.6, 2.6, -.7, 5.2, 280, 220).plot(f0).line(-1, 1, 2, 4, False).line(-1, 1, .5, .25).line(.5, .25, 2, 4).dot(-1, 1, 'A', -8, 4, 'end').dot(2, 4, 'B', 8, 4).dot(.5, .25, 'C', 8, 8).svg()
+        p, w = r.int(-5, 2), r.int(2, 9)
+        qq = p + w
+        need(qq != 0 and p != 0 and p + qq != 0)
+        v = R(w**3, 6)
+        P = q.part(T('<p>Find the area of the segment when $p=§$ and $q=§$.</p>', q.g('p', p), q.g('q', qq)), 3, sub='i').ans('value', v)
+        P.step(f'the chord has equation $y={lin([(p+qq, "x"), (-p*qq, "")])}$', 'A1', ((p+qq)*p-p*qq, p*p), ((p+qq)*qq-p*qq, qq*qq)).step(rf'$\int_{{{p}}}^{{{qq}}}\left({lin([(p+qq, "x"), (-p*qq, "")])}-x^2\right)\,\mathrm{{d}}x$', 'M1').step(f'$={tx(v)}$', 'A1').note('Find the equation of the chord first. Then integrate the upper curve minus the lower curve.', 'Calculation → Toolbox → integral.')
+        P = q.part(T(r'<p>Show that, for all $p<q$, the area of the segment is $\dfrac{(q-p)^3}{6}$.</p>'), 5, sub='ii').proof()
+        P.step('$y=\\left(p+q\\right)x-pq$', 'A1').step(r'$\int_p^q\left(\left(p+q\right)x-pq-x^2\right)\,\mathrm{d}x$', 'M1').step(r'$=\left[\frac{\left(p+q\right)x^2}{2}-pqx-\frac{x^3}{3}\right]_p^q$', 'A1').step(r'$=\frac{3\left(p+q\right)\left(q^2-p^2\right)-6pq\left(q-p\right)-2\left(q^3-p^3\right)}{6}$', 'M1').step(r'$=\frac{q^3-3pq^2+3p^2q-p^3}{6}$', 'A1', ((3*(p_+q_)*(q_**2-p_**2)-6*p_*q_*(q_-p_)-2*(q_**3-p_**3))/6, (q_-p_)**3/6)).step(AG, 'AG').note('Every term contains q − p. You can take out this factor or expand and look for a cube.')
+        P = q.part(T('<p>Show that the tangent to the curve at $C$ is parallel to $[AB]$.</p>'), 2, sub='i').proof().step(r'gradient of $[AB]$ is $\frac{q^2-p^2}{q-p}=p+q$', 'A1', ((q_**2-p_**2)/(q_-p_), p_+q_)).step(r'$\frac{\mathrm{d}y}{\mathrm{d}x}=2x=2\times\frac{p+q}{2}=p+q$ at $C$', 'A1').step(AG, 'AG').note('Find the two gradients separately and compare them.')
+        P = q.part(T(r'<p>The point $D$ is on $[AB]$, vertically above $C$. Show that $CD=\dfrac{(q-p)^2}{4}$, and hence that the area of triangle $ABC$ is $\dfrac{(q-p)^3}{8}$.</p>'), 5, sub='ii').proof()
+        P.step(r'$D$ is the midpoint of $[AB]$, so its $y$-coordinate is $\frac{p^2+q^2}{2}$', 'A1').step(r'$CD=\frac{p^2+q^2}{2}-\left(\frac{p+q}{2}\right)^2$', 'M1').step(r'$=\frac{p^2-2pq+q^2}{4}$', 'A1', ((p_**2+q_**2)/2-((p_+q_)/2)**2, (q_-p_)**2/4)).step(r'$[CD]$ divides the triangle into two triangles with base $CD$ and horizontal height $\frac{q-p}{2}$', 'M1').step(r'area $=2\times\frac{1}{2}\times\frac{\left(q-p\right)^2}{4}\times\frac{q-p}{2}$', 'A1', ((q_-p_)**2/4*(q_-p_)/2, (q_-p_)**3/8)).step(AG, 'AG').note('Use the vertical line as the base of two triangles. Their heights are horizontal.')
+        P = q.part(T(r'<p>Write down the value of $\dfrac{\text{area of the segment}}{\text{area of triangle }ABC}$.</p>'.replace(r'\text{area of the segment}', r'\text{area of the segment}')), 1, sub='iii').ans('value', R(4, 3)).step(r'$\frac{4}{3}$', 'A1').note('Divide the two formulas. The cubes cancel.')
+        P = q.part(T('<p>Let $K$ be the area of triangle $ABC$. In the same way, a triangle is drawn in each of the two smaller segments, which have chords $[AC]$ and $[CB]$. Show that the total area of these two new triangles is $\\dfrac{K}{4}$.</p>'), 3, sub='i').proof()
+        P.step(r'each new chord has horizontal width $\frac{q-p}{2}$', 'A1').step(r'each new triangle has area $\frac{1}{8}\left(\frac{q-p}{2}\right)^3=\frac{K}{8}$', 'M1A1', (((q_-p_)/2)**3/8, (q_-p_)**3/64)).step('there are two of them', 'AG').note('Use the formula from part (b)(ii) with half the width.')
+        P = q.part(T('<p>This process is continued without end. Use an infinite geometric series to find the total area of all the triangles in terms of $K$.</p>'), 2, sub='ii').ans('expr', R(4, 3)*sp.Symbol('K'), r'\frac{4K}{3}').step(r'$K+\frac{K}{4}+\frac{K}{4^2}+\ldots=\frac{K}{1-\frac{1}{4}}$', 'M1').step(r'$=\frac{4K}{3}$', 'A1').note('Each stage has one quarter of the area of the stage before. Compare the answer with part (b)(iii).')
+        lv = r.choice(['99.9', '99.99', '99.5', '99.95', '99', '99.999'])
+        m0 = 1 - R(lv)/100
+        nn = mp.log(F_(m0))/mp.log(mp.mpf(1)/4)
+        K = int(mp.ceil(nn))
+        P = q.part(T('<p>The first stage has one triangle, the second stage adds two, the third stage adds four, and so on. Find the least number of stages for which the total area of the triangles is more than $§\\%$ of the area of the segment.</p>', q.g('lv', lv)), 3, sub='iii').ans('value', sp.Integer(K), str(K))
+        P.step(rf'after $n$ stages the triangles cover $1-\left(\frac{{1}}{{4}}\right)^n$ of the segment', 'M1').step(f'$n>{dots(nn)}$', 'A1', (mp.mpf('.25')**nn, F_(m0))).step(f'${K}$ stages', 'A1').note('Find the sum of n terms as a fraction of the total area. Then solve an exponential inequality.')
+        a = r.int(2, 5)
+        x1, wd = r.int(-4, 3), r.int(2, 6)
+        m1, c1 = r.int(-5, 5, avoid=(0,)), r.int(-6, 6)
+        x2 = x1 + wd
+        qb, qc = -a*(x1+x2)+m1, a*x1*x2+c1
+        need(qb != 0 and qc != 0 and c1 != 0)
+        P = q.part(T('<p>Explain why the area enclosed by a line and the curve $y=ax^2+bx+c$, where $a>0$, is $\\dfrac{a(q-p)^3}{6}$, where $p$ and $q$ are the $x$-coordinates of the points where they meet and $p<q$.</p>'), 3, sub='i').proof()
+        P.step('the line minus the curve is a quadratic with zeros $p$ and $q$ and leading coefficient $-a$, so it equals $-a\\left(x-p\\right)\\left(x-q\\right)$', 'M1A1').step('this is $a$ times the expression that was integrated for $y=x^2$', 'R1', (-(x-p_)*(x-q_), (p_+q_)*x-p_*q_-x**2)).step(AG, 'AG').note('Look at the difference between the line and the curve. What do its zeros tell you?')
+        res = R(a*wd**3, 6)
+        dt = lin([(a, 'x^2'), (qb-m1, 'x'), (qc-c1, '')])
+        P = q.part(T('<p>Hence find the area enclosed by the line $y=§$ and the curve $y=§$.</p>', q.g('ln', m1*x+c1, lin([(m1, 'x'), (c1, '')])), q.g('cv', a*x**2+qb*x+qc, lin([(a, 'x^2'), (qb, 'x'), (qc, '')]))), 3, sub='ii').ans('value', res)
+        P.step(f'${dt}=0$', 'M1', (a*x1**2+qb*x1+qc, m1*x1+c1), (a*x2**2+qb*x2+qc, m1*x2+c1)).step(f'the points have $x$-coordinates ${x1}$ and ${x2}$', 'A1').step(rf'$\frac{{{a}\times {wd}^3}}{{6}}={tx(res)}$', 'A1', (R(a*wd**3, 6), res)).note('Only the difference between the two x-coordinates matters.')
+    else:
+        q.stem = (aim('solids that have no end but have a finite volume')
+                  + T('<p>Let $p>0$. For $b>1$, the region under the curve $y=\\dfrac{1}{x^p}$ from $x=1$ to $x=b$ has area $F(b)$. This region is rotated through $2\\pi$ radians about the $x$-axis to form a solid with volume $V(b)$.</p>'))
+        P = q.part(T('<p>Consider $p=1$. Find $F(b)$, and state what happens to $F(b)$ as $b\\to\\infty$.</p>'), 2, sub='i').ans('expr', sp.log(b_), r'\ln b').step(r'$F(b)=\ln b$', 'A1').step(r'$F(b)$ increases without limit', 'A1').note('This is the one power that integrates to a logarithm.')
+        P = q.part(T('<p>For $p=1$, find $V(b)$ and the limit of $V(b)$ as $b\\to\\infty$.</p>'), 4, sub='ii').ans('expr', sp.pi*(1-1/b_), r'\pi\left(1-\frac{1}{b}\right)', names=('V(b)',)).ans('value', sp.pi, r'\pi', names=('limit',))
+        P.step(r'$\pi\int_1^b\frac{1}{x^2}\,\mathrm{d}x$', 'M1').step(r'$=\pi\left[-\frac{1}{x}\right]_1^b$', 'A1').step(r'$V(b)=\pi\left(1-\frac{1}{b}\right)$', 'A1').step(r'the limit is $\pi$', 'A1').note('Square the function first. Then see which term disappears when b is very large.')
+        P = q.part(T(r'<p>Show that $F(b)=\dfrac{1-b^{1-p}}{p-1}$ when $p\neq 1$.</p>'), 2, sub='i').proof().step(r'$\left[\frac{x^{1-p}}{1-p}\right]_1^b=\frac{b^{1-p}-1}{1-p}$', 'M1A1', (sp.diff(x**(1-p_)/(1-p_), x), x**-p_)).step(AG, 'AG').note('Add 1 to the power −p and divide by the new power.')
+        P = q.part(T('<p>Hence find the set of values of $p$ for which $F(b)$ has a finite limit as $b\\to\\infty$, and find this limit in terms of $p$.</p>'), 4, sub='ii').ans('region', [(sp.Integer(1), sp.oo)], 'p>1', names=('values of p',)).ans('expr', 1/(p_-1), r'\frac{1}{p-1}', names=('limit',))
+        P.step(r'when $p<1$, $b^{1-p}\to\infty$, and when $p=1$, $F(b)=\ln b\to\infty$', 'R1').step(r'when $p>1$, $b^{1-p}\to 0$', 'M1').step('$p>1$', 'A1').step(r'the limit is $\frac{1}{p-1}$', 'A1').note('Ask whether the power of b is positive or negative. Treat p = 1 separately.')
+        P = q.part(T('<p>Show that $V(b)$ has a finite limit when $p>\\dfrac{1}{2}$, and find this limit in terms of $p$.</p>'), 4, sub='iii').ans('expr', sp.pi/(2*p_-1), r'\frac{\pi}{2p-1}')
+        P.step(r'$V(b)=\pi\int_1^b x^{-2p}\,\mathrm{d}x$', 'M1').step(r'$=\frac{\pi\left(1-b^{1-2p}\right)}{2p-1}$', 'A1', (sp.diff(x**(1-2*p_)/(1-2*p_), x), x**(-2*p_))).step(r'when $p>\frac{1}{2}$, $1-2p<0$, so $b^{1-2p}\to 0$', 'R1').step(r'the limit is $\frac{\pi}{2p-1}$', 'A1').note('Squaring doubles the power, so replace p by 2p in part (b)(ii).')
+        P = q.part(T('<p>Hence write down the set of values of $p$ for which, as $b\\to\\infty$, $F(b)$ has no finite limit but $V(b)$ has a finite limit.</p>'), 2, sub='iv').ans('region', [(R(1, 2), sp.Integer(1))], r'\frac{1}{2}<p\leq 1').step(r'$\frac{1}{2}<p\leq 1$', 'A1A1').step('<i>Award <b>A1</b> for the values and <b>A1</b> for the correct inequality signs.</i>').note('The volume needs p greater than one half. The area must not have a limit. Check p = 1 carefully.')
+        lv = r.choice([('0.5', R(1, 2)), ('2', sp.Integer(2)), ('3', sp.Integer(3)), ('4', sp.Integer(4)), ('5', sp.Integer(5)), ('6', sp.Integer(6)), ('1.5', R(3, 2)), ('2.5', R(5, 2)), ('8', sp.Integer(8)), ('10', sp.Integer(10))])
+        pv = (1 + mp.pi/F_(lv[1]))/2
+        P = q.part(T('<p>Find the value of $p$ for which the limit of $V(b)$ is $§$.</p>', q.g('V0', lv[0])), 2, sub='v').ans('value', pv, f'p={sf3(pv)}', sf=True).step(rf'$\frac{{\pi}}{{2p-1}}={lv[0]}$', 'M1', (mp.pi/(2*pv-1), F_(lv[1]))).step(f'$p={approx(pv)}$', 'A1').note('Use the limit from part (b)(iii) and make p the subject.')
+        b0 = r.int(4, 60)
+        sf_ = lambda B: 2*mp.pi*mp.quad(lambda s: mp.sqrt(1+s**-4)/s, [1, 1.5, 3, B])
+        P = q.part(T(r"<p>Consider $p=1$ again. You may use the fact that the area of the curved surface of the solid is $G(b)=2\pi\displaystyle\int_1^b y\sqrt{1+\left(\dfrac{\mathrm{d}y}{\mathrm{d}x}\right)^2}\,\mathrm{d}x$.</p><p>Find $G(§)$.</p>", q.g('b0', b0)), 3, sub='i').ans('value', sf_(b0), sf=True)
+        P.step(r'$\frac{\mathrm{d}y}{\mathrm{d}x}=-\frac{1}{x^2}$', 'A1').step(rf'$2\pi\int_1^{{{b0}}}\frac{{1}}{{x}}\sqrt{{1+\frac{{1}}{{x^4}}}}\,\mathrm{{d}}x$', 'M1').step(f'$={approx(sf_(b0))}$', 'A1').note('Substitute y and its derivative, then use the calculator for the integral.', 'Calculation → Toolbox → integral.')
+        P = q.part(T(r'<p>Show that $G(b)>2\pi\ln b$, and hence explain why it is said that, as $b\to\infty$, the solid can be filled with paint but its surface can never be painted.</p>'), 4, sub='ii').proof()
+        P.step(r'$\sqrt{1+\frac{1}{x^4}}>1$', 'M1').step(r'$G(b)>2\pi\int_1^b\frac{1}{x}\,\mathrm{d}x=2\pi\ln b$', 'A1').step(r'$2\pi\ln b\to\infty$, so the surface area has no limit', 'R1').step(r'the volume never reaches $\pi$, so a finite amount of paint fills the solid', 'R1').note('The square root is always greater than 1. Compare the infinite surface area with the finite volume.')
+        k = r.int(2, 9)
+        P = q.part(T(r'<p>The region under the curve $y=\mathrm{e}^{-kx}$ from $x=0$ to $x=b$, where $k>0$, is rotated in the same way. Show that, as $b\to\infty$, the ratio of the limit of the volume to the limit of the area does not depend on $k$, and state its value.</p>'), 5).ans('value', sp.pi/2, r'\frac{\pi}{2}')
+        P.step(r'area: $\left[-\frac{1}{k}\mathrm{e}^{-kx}\right]_0^b\to\frac{1}{k}$', 'M1A1', (sp.diff(-sp.exp(-k_*x)/k_, x), sp.exp(-k_*x))).step(r'volume: $\pi\int_0^b\mathrm{e}^{-2kx}\,\mathrm{d}x\to\frac{\pi}{2k}$', 'M1A1', (sp.diff(-sp.exp(-2*k_*x)/(2*k_), x), sp.exp(-2*k_*x))).step(r'the ratio is $\frac{\pi}{2}$', 'A1').note('Find both limits in terms of k. The k cancels when you divide.')
+
+
+@family('p3.plane_geometry', 'Polygons, triangles and shortest paths',
+        {'polygons_and_pi': ['SL3.2', 'AHL5.19', 'SL3.4', 'SL3.6'], 'triangle_circles': ['SL3.2', 'SL5.7', 'SL3.6', 'SL5.8'], 'shortest_paths': ['SL5.7', 'SL3.2', 'SL5.6', 'SL5.8']},
+        (3,), '3', {'polygons_and_pi': 5, 'triangle_circles': 4, 'shortest_paths': 5}, points='ABCOP')
+def plane_geometry(q, r, route):
+    if route == 'polygons_and_pi':
+        q.stem = (aim('how regular polygons can be used to find approximate values of $\\pi$')
+                  + T('<p>A circle has radius $1$ and centre $O$. A regular polygon with $n$ sides, where $n\\geq 3$, has all its vertices on the circle. Let $u_n$ be half of its perimeter. A second regular polygon with $n$ sides is drawn outside the circle, so that every side is a tangent to the circle. Let $v_n$ be half of its perimeter.</p>') + '{FIG}')
+        pl = Plane(230, 230).circle((0, 0), 1)
+        for i in range(6):
+            a0, a1 = [math.pi/3*(i+j)+math.pi/6 for j in (0, 1)]
+            R0 = 1/math.cos(math.pi/6)
+            pl.seg((math.cos(a0), math.sin(a0)), (math.cos(a1), math.sin(a1))).seg((R0*math.cos(a0), R0*math.sin(a0)), (R0*math.cos(a1), R0*math.sin(a1)), True)
+        q.figure = pl.dot((0, 0)).text((0, 0), 'O', 10, 12).svg()
+        P = q.part(T(r'<p>Show that $u_n=n\sin\dfrac{\pi}{n}$.</p>'), 3, sub='i').proof()
+        P.step(r'each side subtends an angle of $\frac{2\pi}{n}$ at the centre', 'A1').step(r'half of a side has length $1\times\sin\frac{\pi}{n}$', 'M1').step(r'the perimeter is $2n\sin\frac{\pi}{n}$', 'A1').step(AG, 'AG').note('Join the centre to two neighbouring vertices and cut the triangle into two right-angled triangles.')
+        P = q.part(T(r'<p>Show that $v_n=n\tan\dfrac{\pi}{n}$.</p>'), 2, sub='ii').proof().step('the radius to the point of contact is perpendicular to the side and has length $1$', 'M1').step(r'half of a side has length $\tan\frac{\pi}{n}$, and there are $2n$ halves', 'A1').step(AG, 'AG').note('Now the radius is a shorter side of the right-angled triangle, not the hypotenuse.')
+        N = r.choice([v for v in range(7, 41) if v not in (12, 24)])
+        U, V = (lambda j: j*mp.sin(mp.pi/j)), (lambda j: j*mp.tan(mp.pi/j))
+        P = q.part(T('<p>Find $u_{§}$ and $v_{§}$, and explain why $u_n<\\pi<v_n$ for all $n\\geq 3$.</p>', q.g('N', N), q.g('N', N)), 4, sub='iii').ans('value', U(N), sf=True, names=('u',)).ans('value', V(N), sf=True, names=('v',))
+        P.step(f'$u_{{{N}}}={approx(U(N))}$', 'A1').step(f'$v_{{{N}}}={approx(V(N))}$', 'A1').step('half of the circumference of the circle is $\\pi$', 'R1').step('the first polygon is inside the circle and the second is outside, so their perimeters are smaller and larger than the circumference', 'R1').note('Compare the lengths with the circumference of the circle, which is 2π.', 'Use radians.')
+        tol = r.choice(['0.01', '0.001', '0.005', '0.002', '0.02', '0.003'])
+        K = next(j for j in range(3, 400) if V(j)-U(j) < mp.mpf(tol))
+        need(K > 5 and V(K)-U(K) < mp.mpf(tol)*mp.mpf('.9985') and V(K-1)-U(K-1) > mp.mpf(tol)*mp.mpf('1.0015'))
+        d = lambda j: V(j)-U(j)
+        P = q.part(T('<p>Find the least value of $n$ for which $v_n-u_n<§$.</p>', q.g('tol', tol)), 3, sub='iv').ans('value', sp.Integer(K), f'n={K}').step('attempt to find the difference for different values of $n$', 'M1').step(f'for ${K-1}$ sides the difference is ${dots(d(K-1))}$, and for ${K}$ sides it is ${dots(d(K))}$', 'A1').step(f'$n={K}$', 'A1').note('Use a table of values and give the values on both sides of the limit.', 'Grapher → Table with step 1.')
+        P = q.part(T(r'<p>Use the Maclaurin series for $\sin x$ to show that $u_n\approx\pi-\dfrac{\pi^3}{6n^2}$ when $n$ is large.</p>'), 3, sub='i').proof()
+        P.step(r'$\sin\frac{\pi}{n}=\frac{\pi}{n}-\frac{1}{3!}\left(\frac{\pi}{n}\right)^3+\ldots$', 'M1A1').step('multiplying by $n$, and later terms are very small when $n$ is large', 'A1').step(AG, 'AG').note('Substitute π/n for x and keep the first two terms.')
+        P = q.part(T(r'<p>The Maclaurin series for $\tan x$ begins $x+\dfrac{x^3}{3}+\dfrac{2x^5}{15}$. Find a similar approximation for $v_n$, using the first two terms.</p>'), 2, sub='ii').ans('expr', sp.pi+sp.pi**3/(3*n_**2), r'\pi+\frac{\pi^3}{3n^2}').step(r'$n\left(\frac{\pi}{n}+\frac{1}{3}\left(\frac{\pi}{n}\right)^3\right)$', 'M1').step(r'$v_n\approx\pi+\frac{\pi^3}{3n^2}$', 'A1').note('Use the same method as in part (b)(i).')
+        w = (2*U(N)+V(N))/3
+        P = q.part(T(r'<p>Let $w_n=\dfrac{2u_n+v_n}{3}$. Explain why $w_n$ is a better approximation for $\pi$ than $u_n$ or $v_n$ when $n$ is large.</p>'), 3, sub='iii').proof()
+        P.step(r'$2\left(-\frac{\pi^3}{6n^2}\right)+\frac{\pi^3}{3n^2}=0$', 'M1A1', (2*(-sp.pi**3/(6*n_**2))+sp.pi**3/(3*n_**2), 0)).step(r'the terms in $\frac{1}{n^2}$ cancel, so the error comes only from terms in $\frac{1}{n^4}$ and higher, which are much smaller', 'R1').note('Combine the two approximations and see which terms disappear.')
+        P = q.part(T('<p>Find $w_{§}-\\pi$, giving your answer in the form $a\\times 10^k$, where $1\\leq a<10$ and $k\\in\\mathbb{Z}$.</p>', q.g('N', N)), 2, sub='iv')
+        e = w - mp.pi
+        ex = int(mp.floor(mp.log10(e)))
+        P.ans('value', e, rf'{float(e/mp.mpf(10)**ex):.2f}\times 10^{{{ex}}}', sf=True).step(f'$w_{{{N}}}={mp.nstr(w, 9)}\\ldots$', '(M1)').step(rf'$w_{{{N}}}-\pi={float(e/mp.mpf(10)**ex):.2f}\times 10^{{{ex}}}$', 'A1').note('Use unrounded values: almost all the digits cancel in this subtraction.', 'Type the whole expression in one line, in radians.')
+        need(e > mp.mpf('2e-6'))
+        P = q.part(T(r'<p>Use a double angle identity to show that $\left(u_{2n}\right)^2=u_n\,v_{2n}$.</p>'), 4, sub='i').proof()
+        c = sp.pi/(2*n_)
+        P.step(r'$u_n=n\sin\frac{\pi}{n}=2n\sin\frac{\pi}{2n}\cos\frac{\pi}{2n}$', 'M1A1').step(r'$u_n\,v_{2n}=2n\sin\frac{\pi}{2n}\cos\frac{\pi}{2n}\times 2n\tan\frac{\pi}{2n}$', 'M1').step(r'$=4n^2\sin^2\frac{\pi}{2n}$', 'A1', (2*sp.sin(t)*sp.cos(t)*2*sp.tan(t), 4*sp.sin(t)**2)).step(AG, 'AG').note('Let the smaller angle be π/(2n). The cosine cancels with the denominator of the tangent.')
+        P = q.part(T(r'<p>It can also be shown that $v_{2n}=\dfrac{2u_n\,v_n}{u_n+v_n}$. Explain how these two results can be used to find approximate values of $\pi$ without using any trigonometric functions, starting from the regular hexagons.</p>'), 3, sub='ii').proof()
+        P.step(r'$u_6=3$ and $v_6=2\sqrt{3}$ are known exactly', 'A1', (6*sp.sin(sp.pi/6), 3), (6*sp.tan(sp.pi/6), 2*sp.sqrt(3))).step(r'$v_{12}$ is found first, and then $u_{12}=\sqrt{u_6\,v_{12}}$', 'M1').step('repeating this gives polygons with $24,\\,48,\\,\\ldots$ sides, and $\\pi$ is always between the two values', 'R1').note('Say what the starting values are, the order of the two steps, and why the values get closer to π.')
+    elif route == 'triangle_circles':
+        q.stem = (aim('the circle inside a triangle and the circle through its vertices')
+                  + T('<p>A triangle has sides of length $a$, $b$ and $c$, and area $K$. Let $s=\\dfrac{a+b+c}{2}$. The <b>inscribed circle</b>, with radius $r$, touches all three sides. The <b>circumscribed circle</b>, with radius $R$, passes through all three vertices.</p>') + '{FIG}')
+        A_, B_, C_ = (0, 0), (5, 0), (1.6, 3.6)
+        la, lb, lc = math.dist(B_, C_), math.dist(A_, C_), math.dist(A_, B_)
+        I = [(la*A_[i]+lb*B_[i]+lc*C_[i])/(la+lb+lc) for i in (0, 1)]
+        ux = 2.5
+        uy = (C_[0]**2+C_[1]**2-2*ux*C_[0])/(2*C_[1])
+        q.figure = Plane(250, 250).circle((ux, uy), math.hypot(ux, uy)).circle(tuple(I), I[1]).seg(A_, B_).seg(B_, C_).seg(C_, A_).svg()
+        sides = [r.int(5, 20) for _ in range(3)]
+        a, b, c = sorted(sides)
+        need(a+b > c+1 and len({a, b, c}) == 3 and a*a+b*b != c*c)
+        ang = mp.acos(mp.mpf(a*a+b*b-c*c)/(2*a*b))
+        K = a*b*mp.sin(ang)/2
+        s = R(a+b+c, 2)
+        P = q.part(T('<p>Find the area of the triangle with sides of length $§$, $§$ and $§$.</p>', q.g('a', a), q.g('b', b), q.g('c', c)), 4, sub='i').ans('value', K, sf=True)
+        P.step(rf'attempt to use the cosine rule: $\cos\theta=\frac{{{a}^2+{b}^2-{c}^2}}{{2\times {a}\times {b}}}$', 'M1').step(rf'$\theta={dots(mp.degrees(ang))}^\circ$', 'A1').step(rf'$\frac{{1}}{{2}}\times {a}\times {b}\times\sin\theta$', 'M1').step(f'$={approx(K)}$', 'A1').note('Find one angle first. Any angle will do, but keep its unrounded value.')
+        P = q.part(T('<p>By joining the centre of the inscribed circle to the vertices, show that $K=rs$ for every triangle.</p>'), 3, sub='ii').proof()
+        P.step('the lines divide the triangle into three triangles with bases $a$, $b$ and $c$', 'M1').step('each of them has height $r$, because a radius is perpendicular to a tangent', 'R1').step(r'$K=\frac{1}{2}ar+\frac{1}{2}br+\frac{1}{2}cr=r\times\frac{a+b+c}{2}$', 'A1').step(AG, 'AG').note('The radius of the circle is the height of each small triangle.')
+        P = q.part(T('<p>You may use the fact that $\\frac{c}{\\sin\\theta}=2R$, where $\\theta$ is the angle opposite the side of length $c$. Show that $K=\\dfrac{abc}{4R}$.</p>'), 2, sub='iii').proof().step(r'$K=\frac{1}{2}ab\sin\theta$, where $\sin\theta=\frac{c}{2R}$', 'M1A1').step(AG, 'AG').note('Replace the sine in the formula for the area of a triangle.')
+        rr, RR = K/F_(s), a*b*c/(4*K)
+        P = q.part(T('<p>Find $r$ and $R$ for the triangle in part (a)(i).</p>'), 3, sub='iv').ans('value', rr, sf=True, names=('r',)).ans('value', RR, sf=True, names=('R',))
+        P.step(rf'$r=\frac{{K}}{{{tx(s)}}}$ and $R=\frac{{{a}\times {b}\times {c}}}{{4K}}$', '(M1)').step(f'$r={approx(rr)}$', 'A1').step(f'$R={approx(RR)}$', 'A1').note('Use the unrounded area in both formulas.')
+        P = q.part(T('<p>Now consider right-angled triangles, where $c$ is the length of the hypotenuse. Explain why $R=\\dfrac{c}{2}$, and show that $r=\\dfrac{a+b-c}{2}$.</p>'), 5, sub='i').proof()
+        P.step(r'$\sin 90^\circ=1$, so $2R=c$', 'R1').step(r'$r=\frac{K}{s}=\frac{ab}{a+b+c}$', 'A1').step(r'attempt to multiply by $\frac{a+b-c}{a+b-c}$: $r=\frac{ab\left(a+b-c\right)}{\left(a+b\right)^2-c^2}$', 'M1').step(r'$\left(a+b\right)^2-c^2=2ab$, because $a^2+b^2=c^2$', 'A1A1').step(AG, 'AG').note('Use part (a) for the radius. Pythagoras’ theorem simplifies the denominator. You could also use the tangents from each vertex.')
+        P = q.part(T(r'<p>Let $a=c\cos\varphi$ and $b=c\sin\varphi$, where $0<\varphi<\dfrac{\pi}{2}$. Show that $\dfrac{r}{R}=\cos\varphi+\sin\varphi-1$, and hence find the exact greatest value of $\dfrac{r}{R}$ for right-angled triangles.</p>'), 5, sub='ii').ans('value', sp.sqrt(2)-1, r'\sqrt{2}-1')
+        P.step(r'$\frac{r}{R}=\frac{a+b-c}{c}=\cos\varphi+\sin\varphi-1$', 'A1').step(r'attempt to differentiate: $-\sin\varphi+\cos\varphi=0$', 'M1').step(r'$\tan\varphi=1$, so $\varphi=\frac{\pi}{4}$', 'A1').step(r'the second derivative is $-\cos\varphi-\sin\varphi<0$, so this is a maximum', 'R1').step(r'the greatest value is $\sqrt{2}-1$', 'A1').note('Differentiate with respect to φ. Show that the stationary value is a maximum.')
+        P = q.part(T(r'<p>Now consider isosceles triangles with two sides of length $1$ and two angles equal to $\beta$, where $0<\beta<\dfrac{\pi}{2}$. Show that $\dfrac{r}{R}=2\cos\beta\left(1-\cos\beta\right)$.</p>'), 6, sub='i').proof()
+        B = sp.Symbol('beta')
+        P.step(r'the third side is $2\cos\beta$, so $s=1+\cos\beta$', 'A1').step(r'$K=\sin\beta\cos\beta$', 'A1').step(r'$r=\frac{\sin\beta\cos\beta}{1+\cos\beta}$', 'M1').step(r'$R=\frac{1}{2\sin\beta}$', 'A1').step(r'$\frac{r}{R}=\frac{2\sin^2\beta\cos\beta}{1+\cos\beta}$', 'M1').step(r'$\sin^2\beta=\left(1-\cos\beta\right)\left(1+\cos\beta\right)$', 'A1', (sp.sin(B)**2, (1-sp.cos(B))*(1+sp.cos(B)))).step(AG, 'AG').note('Find the base, the area and s in terms of β. Then use the formulas from part (a).')
+        P = q.part(T(r'<p>Hence find the greatest value of $\dfrac{r}{R}$ for isosceles triangles, and state what type of triangle gives this value.</p>'), 4, sub='ii').ans('value', R(1, 2))
+        P.step(r'attempt to find the maximum of $2x\left(1-x\right)$, where $x=\cos\beta$', 'M1').step(r'$x=\frac{1}{2}$, so $\beta=\frac{\pi}{3}$', 'A1').step(r'the greatest value is $\frac{1}{2}$', 'A1').step('all the angles are equal, so the triangle is equilateral', 'A1').note('This is a quadratic in cos β. Its vertex is halfway between its zeros.')
+    else:
+        a, b, d = r.int(2, 9), r.int(2, 9), r.int(6, 20)
+        need(a != b and d % (a+b) != 0)
+        q.stem = (aim('the shortest path and the fastest path between two points')
+                  + T('<p>The points $A(0,\\,a)$ and $B(d,\\,b)$, where $a,\\,b,\\,d>0$, are on the same side of the $x$-axis. A path goes in a straight line from $A$ to a point $P(x,\\,0)$, where $0\\leq x\\leq d$, and then in a straight line from $P$ to $B$. Let $M(x)$ be the length of this path.</p>') + '{FIG}')
+        q.figure = Axes(-.6, 6.6, -.7, 3.8, 300, 200).line(0, 2.4, 2.4, 0, False).line(2.4, 0, 5.4, 3, False).dot(0, 2.4, 'A', -8, 3, 'end').dot(5.4, 3, 'B', 8, 3).dot(2.4, 0, 'P', 0, 17, 'middle').svg()
+        L = lambda v, p1, q1, d1: sp.sqrt(v**2+p1**2)+sp.sqrt((d1-v)**2+q1**2)
+        D = sp.Symbol('d')
+        P = q.part(T(r'<p>Show that $M(x)=\sqrt{x^2+a^2}+\sqrt{(d-x)^2+b^2}$, and find $M\'(x)$.</p>'.replace("\\'", "'")), 4, sub='i').ans('expr', x/sp.sqrt(x**2+a_**2)-(D-x)/sp.sqrt((D-x)**2+b_**2), r'\frac{x}{\sqrt{x^2+a^2}}-\frac{d-x}{\sqrt{(d-x)^2+b^2}}')
+        P.step(r'uses the distance between two points for $AP$ and for $PB$', 'A1').step(r'attempt to use the chain rule', 'M1').step(r"$M'(x)=\frac{x}{\sqrt{x^2+a^2}}-\frac{d-x}{\sqrt{(d-x)^2+b^2}}$", 'A1A1', (sp.diff(L(x, a_, b_, D), x), x/sp.sqrt(x**2+a_**2)-(D-x)/sp.sqrt((D-x)**2+b_**2))).note('Write each root as a power of one half. The second bracket gives a minus sign.')
+        P = q.part(T(r"<p>Hence show that, when $M'(x)=0$, the lines $[AP]$ and $[PB]$ make equal angles with the $x$-axis.</p>"), 3, sub='ii').proof()
+        P.step(r"$\frac{x}{AP}=\frac{d-x}{PB}$", 'M1').step('these fractions are the cosines of the acute angles between the lines and the $x$-axis', 'A1').step('both angles are acute and their cosines are equal, so the angles are equal', 'R1').note('Look at the two right-angled triangles in the diagram. What does each fraction represent?')
+        xs, mn = R(a*d, a+b), sp.sqrt(d*d+(a+b)**2)
+        P = q.part(T('<p>The point $C$ is the reflection of $B$ in the $x$-axis. Use $C$ to explain why the shortest path has length $\\sqrt{d^2+(a+b)^2}$.</p>'), 3, sub='iii').proof()
+        P.step('$PB=PC$ for every point $P$ on the $x$-axis, so $M(x)=AP+PC$', 'M1').step('this is least when $P$ is on the straight line from $A$ to $C$', 'R1').step(r'$C$ is $\left(d,\,-b\right)$, so $AC=\sqrt{d^2+\left(a+b\right)^2}$', 'A1').step(AG, 'AG').note('A reflection keeps lengths the same. The shortest distance between two points is a straight line.')
+        P = q.part(T('<p>Given that $a=§$, $b=§$ and $d=§$, find the value of $x$ that gives the shortest path.</p>', q.g('a', a), q.g('b', b), q.g('d', d)), 2, sub='iv').ans('value', xs, f'x={tx(xs)}').step(rf'$\frac{{{a}}}{{x}}=\frac{{{b}}}{{{d}-x}}$', 'M1', (a/xs, b/(d-xs))).step(f'$x={tx(xs)}$', 'A1').note('Equal angles give similar triangles. You can also find where the line AC crosses the axis.')
+        ctx = r.choice([('A lifeguard at $A$ is on a beach', 'The lifeguard runs', 'swims', 'swimmer', 'water', 'beach'), ('A rescuer at $A$ is on firm sand', 'The rescuer runs', 'walks', 'hiker', 'mud', 'sand')])
+        U, W = r.choice(['5', '6', '6.5', '7', '7.5', '8']), r.choice(['1.2', '1.5', '1.6', '1.8', '2', '2.5'])
+        a2, b2, d2 = r.int(10, 50), r.int(10, 50), r.int(30, 90)
+        uF, wF = F_(R(U)), F_(R(W))
+        TT = lambda v: mp.sqrt(v*v+a2*a2)/uF + mp.sqrt((d2-v)**2+b2*b2)/wF
+        dT = lambda v: v/mp.sqrt(v*v+a2*a2)/uF - (d2-v)/mp.sqrt((d2-v)**2+b2*b2)/wF
+        X = root(dT, mp.mpf(0), mp.mpf(d2))
+        P = q.part(T(rf'<p>{ctx[0]}, and the $x$-axis is the edge of the {ctx[4]}. A {ctx[3]} in the {ctx[4]} needs help at the point $C(d,\,-b)$. {ctx[1]} in a straight line to $P(x,\,0)$, where $0\leq x\leq d$, at speed $u$ and then {ctx[2]} in a straight line to $C$ at speed $w$.</p><p>Let $\theta$ be the acute angle that $[AP]$ makes with the direction of the $y$-axis, and let $\varphi$ be the acute angle that $[PC]$ makes with the same direction. Show that, when the total time has a stationary value, $\dfrac{{\sin\theta}}{{u}}=\dfrac{{\sin\varphi}}{{w}}$.</p>'), 5, sub='i').proof()
+        P.step(r'the total time is $\frac{\sqrt{x^2+a^2}}{u}+\frac{\sqrt{(d-x)^2+b^2}}{w}$', 'M1A1').step(r'its derivative is $\frac{x}{u\sqrt{x^2+a^2}}-\frac{d-x}{w\sqrt{(d-x)^2+b^2}}$', 'A1').step(r'$\sin\theta=\frac{x}{\sqrt{x^2+a^2}}$ and $\sin\varphi=\frac{d-x}{\sqrt{(d-x)^2+b^2}}$', 'M1').step('the derivative is $0$ when the two terms are equal', 'A1').step(AG, 'AG').note('Time is distance divided by speed. Use your answer to part (a)(i) for the derivative.')
+        P = q.part(T(r'<p>Show that $\dfrac{\mathrm{d}^2}{\mathrm{d}x^2}\left(\sqrt{x^2+a^2}\right)=\dfrac{a^2}{\left(x^2+a^2\right)^{\frac{3}{2}}}$, and hence explain why this stationary value is a minimum.</p>'), 5, sub='ii').proof()
+        P.step(r'attempt to use the quotient rule on $\frac{x}{\sqrt{x^2+a^2}}$', 'M1').step(r'$\frac{\sqrt{x^2+a^2}-\frac{x^2}{\sqrt{x^2+a^2}}}{x^2+a^2}$', 'A1', (sp.diff(x/sp.sqrt(x**2+a_**2), x), (sp.sqrt(x**2+a_**2)-x**2/sp.sqrt(x**2+a_**2))/(x**2+a_**2))).step(r'$=\frac{x^2+a^2-x^2}{\left(x^2+a^2\right)^{\frac{3}{2}}}$', 'A1', ((sp.sqrt(x**2+a_**2)-x**2/sp.sqrt(x**2+a_**2))/(x**2+a_**2), a_**2/(x**2+a_**2)**R(3, 2))).step(r'in the same way, the second derivative of $\sqrt{(d-x)^2+b^2}$ is positive', 'R1').step('the second derivative of the total time is positive for all $x$, so the stationary value is a minimum', 'R1').note('Multiply the numerator and denominator by the square root to simplify. Both parts of the time have a positive second derivative.')
+        P = q.part(T(rf'<p>Given that $a=§$ m, $b=§$ m, $d=§$ m, $u=§$ m s$^{{-1}}$ and $w=§$ m s$^{{-1}}$, find the value of $x$ that gives the least time, and find this time in seconds.</p>', q.g('a2', a2), q.g('b2', b2), q.g('d2', d2), q.g('U', U), q.g('W', W)), 4, sub='iii').ans('value', X, sf=True, names=('x (m)',)).ans('value', TT(X), sf=True, names=('time (s)',))
+        P.step(rf'$\frac{{\sqrt{{x^2+{a2*a2}}}}}{{{U}}}+\frac{{\sqrt{{\left({d2}-x\right)^2+{b2*b2}}}}}{{{W}}}$', 'A1').step('attempt to find the minimum, using a graph or the derivative', 'M1').step(f'$x={approx(X)}$', 'A1').step(f'least time $={approx(TT(X))}$ s', 'A1').note('Enter the total time as a function of x and find its minimum on the calculator.', 'Grapher → Calculate → Minimum.')
+        mx = mp.degrees(mp.asin(wF/uF))
+        P = q.part(T(rf'<p>The speeds, $a$ and $b$ stay the same, but $d$ becomes larger and larger. Use the result in part (b)(i) to find the limit of $\varphi$, in degrees, for the fastest path as $d\to\infty$.</p>'), 2, sub='iv').ans('value', mx, sf3(mx) + r'^\circ', sf=True)
+        P.step(rf'$\theta\to 90^\circ$, so $\sin\theta\to 1$ and $\sin\varphi\to\frac{{{W}}}{{{U}}}$', 'M1').step(rf'the limit of $\varphi$ is ${approx(mx, chr(94)+chr(92)+"circ")}$', 'A1').note('When B is very far away, the first part of the path is almost parallel to the axis. Use this in the equation from part (b)(i).')
